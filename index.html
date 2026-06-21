@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幼兒遊戲學習平台</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fdf6e3 0%, #fce4ec 50%, #e8f5e9 100%);
+  padding: 20px;
+}
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: linear-gradient(135deg, #42a5f5, #7e57c2);
+  border-radius: 20px;
+  color: #fff;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+header h1 { font-size: 2.5em; margin-bottom: 8px; }
+header p { font-size: 1.1em; opacity: 0.9; }
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.game-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 30px 20px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.game-card:hover { transform: translateY(-6px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+.game-card .emoji-big { font-size: 4em; margin-bottom: 12px; }
+.game-card h2 { font-size: 1.5em; margin-bottom: 6px; }
+.game-card .age { display: inline-block; background: #fff3e0; color: #e65100; padding: 4px 16px; border-radius: 20px; font-weight: bold; font-size: 0.9em; margin: 8px 0; }
+.game-card .desc { color: #666; font-size: 0.95em; line-height: 1.5; }
+.game-card .tag { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 3px 12px; border-radius: 12px; font-size: 0.8em; margin: 4px; }
+.card1 { border-top: 6px solid #ff7043; }
+.card2 { border-top: 6px solid #66bb6a; }
+.card3 { border-top: 6px solid #42a5f5; }
+.reflection-section {
+  background: #fff;
+  border-radius: 20px;
+  padding: 30px 35px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 30px;
+}
+.reflection-section h2 {
+  font-size: 1.5em;
+  color: #333;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid #42a5f5;
+  display: inline-block;
+}
+.reflection-section p {
+  color: #444;
+  line-height: 1.9;
+  font-size: 1em;
+  margin-bottom: 14px;
+  text-align: justify;
+}
+.reflection-section .summary {
+  background: #fff8e1;
+  border-left: 5px solid #ffa726;
+  padding: 16px 20px;
+  border-radius: 8px;
+  margin-top: 10px;
+  font-weight: bold;
+  color: #e65100;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #888;
+  font-size: 0.9em;
+}
+@media (max-width: 600px) {
+  header h1 { font-size: 1.8em; }
+  .games-grid { grid-template-columns: 1fr; }
+  .reflection-section { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🎮 幼兒遊戲學習平台</h1>
+    <p>開發者：81410203 葉淑華</p>
+  </header>
+
+  <div class="games-grid">
+    <a href="game1.html" class="game-card card1">
+      <div class="emoji-big">🐱</div>
+      <h2>動物配對</h2>
+      <div class="age">👶 2-3 歲</div>
+      <p class="desc">認識動物朋友，幫助小貓咪走出迷宮！<br>包含圖案配對 + 動物迷宮</p>
+      <div><span class="tag">🔴 配對遊戲</span><span class="tag">🐾 動物迷宮</span></div>
+    </a>
+
+    <a href="game2.html" class="game-card card2">
+      <div class="emoji-big">🚗</div>
+      <h2>形狀賽車</h2>
+      <div class="age">🧒 3-4 歲</div>
+      <p class="desc">認識形狀與顏色，駕駛賽車衝向終點！<br>包含形狀配對 + 汽車迷宮</p>
+      <div><span class="tag">🔵 形狀配對</span><span class="tag">🏎️ 汽車迷宮</span></div>
+    </a>
+
+    <a href="game3.html" class="game-card card3">
+      <div class="emoji-big">🦊</div>
+      <h2>圖案挑戰</h2>
+      <div class="age">🧑 5-6 歲</div>
+      <p class="desc">找出圖案規律，帶領小狐狸回家！<br>包含圖案序列 + 進階迷宮</p>
+      <div><span class="tag">🧩 圖案規律</span><span class="tag">🏠 進階迷宮</span></div>
+    </a>
+  </div>
+
+  <div class="reflection-section">
+    <h2>📝 上課心得：我學到遊戲程式與網際網路的心得</h2>
+    <p>在學習遊戲程式與網際網路的過程中，我獲得了許多新的知識與體驗。以前我只是單純地玩遊戲，很少思考遊戲是如何被製作出來的。但接觸遊戲程式之後，我了解到一個遊戲的完成需要許多技術，包括程式設計、畫面設計、音效製作以及測試等工作。</p>
+    <p>學習程式設計時，我知道了程式是透過一連串的指令來控制角色移動、計分和遊戲規則。雖然剛開始撰寫程式時常常遇到錯誤，但透過不斷嘗試與修改，我培養了解決問題的能力，也學會了耐心與邏輯思考。</p>
+    <p>另外，網際網路讓我能夠快速取得學習資源。當遇到不懂的問題時，我可以利用網路搜尋教學文章、影片或討論區的經驗分享，幫助自己找到解決方法。同時，我也了解到網路安全的重要性，例如保護個人資料、不隨意下載不明檔案，以及遵守網路禮儀。</p>
+    <p>透過這次學習，我不僅認識了遊戲背後的運作原理，也學會如何善用網際網路來學習新知識。未來我希望能繼續提升自己的程式能力，嘗試製作更有趣的遊戲，並將所學應用在更多領域中。</p>
+    <div class="summary">心得總結：遊戲程式培養了我的邏輯思考與問題解決能力，而網際網路則提供了豐富的學習資源。兩者結合讓我學到許多實用知識，也增加了我對資訊科技的興趣。</div>
+  </div>
+
+  <footer>© 2026 81410203 葉淑華 — 幼兒遊戲學習平台</footer>
+</div>
+</body>
+</html>

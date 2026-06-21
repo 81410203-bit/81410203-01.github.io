@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>動物配對 - 2~3歲</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #fff8e1 0%, #fce4ec 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+.container { max-width: 800px; margin: 0 auto; }
+.header-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(135deg, #ff7043, #ff8a65);
+  color: #fff; padding: 14px 20px; border-radius: 16px; margin-bottom: 20px;
+  flex-wrap: wrap; gap: 10px;
+}
+.header-bar .back-btn {
+  background: rgba(255,255,255,0.25); color: #fff; text-decoration: none;
+  padding: 8px 18px; border-radius: 10px; font-weight: bold; font-size: 1em;
+  transition: background 0.2s;
+}
+.header-bar .back-btn:hover { background: rgba(255,255,255,0.4); }
+.header-bar .title { font-size: 1.2em; font-weight: bold; }
+.header-bar .dev { font-size: 0.85em; opacity: 0.9; }
+.instructions {
+  background: #fff; border-radius: 16px; padding: 16px 20px;
+  margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.instructions h3 { color: #ff7043; margin-bottom: 8px; font-size: 1em; }
+.instructions p { color: #666; font-size: 0.9em; line-height: 1.6; }
+.tab-bar {
+  display: flex; gap: 10px; margin-bottom: 20px;
+}
+.tab-btn {
+  flex: 1; padding: 12px; text-align: center; border: none; border-radius: 12px;
+  font-size: 1.1em; font-weight: bold; cursor: pointer;
+  background: #e0e0e0; color: #888; transition: all 0.2s;
+}
+.tab-btn.active { background: #ff7043; color: #fff; box-shadow: 0 4px 12px rgba(255,112,67,0.3); }
+.tab-btn:hover:not(.active) { background: #ccc; }
+.game-area {
+  background: #fff; border-radius: 20px; padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08); min-height: 400px;
+}
+.game-content { display: none; }
+.game-content.active { display: block; }
+
+/* Matching game styles */
+.matching-area { text-align: center; }
+.target-emoji { font-size: 5em; margin: 10px 0 20px; animation: bounce 1s infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.options-grid {
+  display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+}
+.option-btn {
+  width: 100px; height: 100px; font-size: 3em; border: 4px solid #e0e0e0;
+  border-radius: 20px; cursor: pointer; background: #fafafa;
+  transition: all 0.15s; display: flex; align-items: center; justify-content: center;
+}
+.option-btn:hover { transform: scale(1.1); border-color: #ff7043; }
+.option-btn:active { transform: scale(0.95); }
+.option-btn.correct { border-color: #4caf50; background: #e8f5e9; transform: scale(1.1); }
+.option-btn.wrong { border-color: #f44336; background: #ffebee; animation: shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+.score { font-size: 1.2em; color: #333; margin-bottom: 14px; }
+.score span { color: #ff7043; font-weight: bold; }
+
+/* Maze styles */
+.maze-area { text-align: center; }
+.maze-grid {
+  display: inline-grid; gap: 2px; margin: 16px auto;
+  background: #bdbdbd; padding: 2px; border-radius: 8px;
+}
+.maze-cell {
+  width: 60px; height: 60px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8em; transition: background 0.2s;
+}
+.maze-cell.wall { background: #5d4037; }
+.maze-cell.path { background: #fff8e1; }
+.maze-cell.start { background: #c8e6c9; }
+.maze-cell.goal { background: #ffecb3; }
+.maze-cell.player { background: #ffe0b2; }
+.maze-controls {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 16px;
+}
+.maze-controls .row { display: flex; gap: 6px; }
+.maze-btn {
+  width: 64px; height: 64px; font-size: 1.8em; border: none; border-radius: 14px;
+  background: #ff7043; color: #fff; cursor: pointer;
+  transition: all 0.12s; box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+.maze-btn:hover { transform: scale(1.08); }
+.maze-btn:active { transform: scale(0.92); }
+.maze-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+.maze-msg {
+  margin-top: 12px; font-size: 1.2em; font-weight: bold; color: #4caf50;
+  min-height: 30px;
+}
+.reset-btn {
+  margin-top: 10px; padding: 10px 28px; border: none; border-radius: 14px;
+  background: #66bb6a; color: #fff; font-size: 1em; font-weight: bold; cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { transform: scale(1.05); }
+
+/* Celebration overlay */
+.celebration {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5); display: none;
+  align-items: center; justify-content: center; z-index: 100;
+}
+.celebration.show { display: flex; }
+.celebration-box {
+  background: #fff; border-radius: 24px; padding: 40px; text-align: center;
+  max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: popIn 0.4s ease;
+}
+@keyframes popIn { 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+.celebration-box .big { font-size: 4em; margin-bottom: 10px; }
+.celebration-box h2 { color: #ff7043; margin-bottom: 8px; }
+.celebration-box p { color: #666; margin-bottom: 20px; }
+.celebration-box .btn {
+  display: inline-block; padding: 12px 32px; border: none; border-radius: 14px;
+  background: #ff7043; color: #fff; font-size: 1em; font-weight: bold; cursor: pointer;
+  text-decoration: none; margin: 4px;
+}
+@media (max-width: 500px) {
+  .maze-cell { width: 48px; height: 48px; font-size: 1.4em; }
+  .option-btn { width: 80px; height: 80px; font-size: 2.4em; }
+  .target-emoji { font-size: 3.5em; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header-bar">
+    <a href="index.html" class="back-btn">← 返回</a>
+    <span class="title">🐱 動物配對 · 2~3 歲</span>
+    <span class="dev">81410203 葉淑華</span>
+  </div>
+
+  <div class="instructions">
+    <h3>📖 遊戲說明</h3>
+    <p>【配對遊戲】看看中間的大動物，從下方選出長得一樣的動物朋友！答對了會得到一顆⭐喔！<br>
+    【動物迷宮】用方向按鈕幫小貓咪 🐱 找到魚 🐟 吃掉！一起來幫忙吧！</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('match')">🔴 配對遊戲</button>
+    <button class="tab-btn" onclick="showTab('maze')">🐾 動物迷宮</button>
+  </div>
+
+  <div class="game-area">
+    <!-- Matching Game -->
+    <div id="tab-match" class="game-content active">
+      <div class="matching-area">
+        <div class="score">⭐ 得分：<span id="matchScore">0</span> / 8</div>
+        <div id="matchTarget" class="target-emoji">🐱</div>
+        <div id="matchOptions" class="options-grid"></div>
+        <p id="matchFeedback" style="margin-top:12px;font-weight:bold;min-height:24px;color:#888;"></p>
+      </div>
+    </div>
+
+    <!-- Maze Game -->
+    <div id="tab-maze" class="game-content">
+      <div class="maze-area">
+        <p style="color:#888;margin-bottom:8px;">🐱 → 🐟 幫小貓咪找到魚！</p>
+        <div id="mazeGrid" class="maze-grid"></div>
+        <div class="maze-controls">
+          <div class="row"><button class="maze-btn" id="btnUp" onclick="moveMaze('up')">⬆</button></div>
+          <div class="row"><button class="maze-btn" id="btnLeft" onclick="moveMaze('left')">⬅</button><button class="maze-btn" id="btnDown" onclick="moveMaze('down')">⬇</button><button class="maze-btn" id="btnRight" onclick="moveMaze('right')">➡</button></div>
+        </div>
+        <div id="mazeMsg" class="maze-msg"></div>
+        <button class="reset-btn" onclick="initMaze()">🔄 重新開始</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration -->
+<div id="celebration" class="celebration">
+  <div class="celebration-box">
+    <div class="big">🎉</div>
+    <h2 id="celebTitle">好棒！</h2>
+    <p id="celebText">你完成了遊戲！</p>
+    <div>
+      <button class="btn" onclick="closeCeleb()">繼續玩</button>
+      <a href="index.html" class="btn" style="background:#78909c;">回首頁</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// === Matching Game ===
+const animals = [
+  { emoji: '🐱', name: '貓咪' }, { emoji: '🐶', name: '狗狗' },
+  { emoji: '🐰', name: '兔子' }, { emoji: '🐻', name: '熊熊' },
+  { emoji: '🐼', name: '貓熊' }, { emoji: '🦁', name: '獅子' },
+  { emoji: '🐯', name: '老虎' }, { emoji: '🐸', name: '青蛙' },
+  { emoji: '🐵', name: '猴子' }, { emoji: '🐷', name: '小豬' },
+  { emoji: '🐔', name: '小雞' }, { emoji: '🐧', name: '企鵝' },
+  { emoji: '🦊', name: '狐狸' }, { emoji: '🐮', name: '乳牛' },
+  { emoji: '🐨', name: '無尾熊' }
+];
+
+let matchRound = 0;
+let matchScore = 0;
+const MAX_ROUNDS = 8;
+let usedAnimals = [];
+let currentTarget = null;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function initMatching() {
+  matchRound = 0;
+  matchScore = 0;
+  usedAnimals = [];
+  document.getElementById('matchScore').textContent = '0';
+  nextMatchRound();
+}
+
+function nextMatchRound() {
+  if (matchRound >= MAX_ROUNDS) {
+    showCelebration('🎉 太棒了！', `你全部 ${MAX_ROUNDS} 題都答對了！好厲害！⭐`);
+    return;
+  }
+
+  document.getElementById('matchFeedback').textContent = '';
+  document.getElementById('matchFeedback').style.color = '#888';
+
+  // Pick a target animal not used before
+  let available = animals.filter(a => !usedAnimals.includes(a.emoji));
+  if (available.length < 4) {
+    usedAnimals = []; // reset if we've used most animals
+    available = animals.filter(a => !usedAnimals.includes(a.emoji));
+  }
+  currentTarget = shuffle(available)[0];
+  usedAnimals.push(currentTarget.emoji);
+
+  document.getElementById('matchTarget').textContent = currentTarget.emoji;
+  document.getElementById('matchTarget').title = currentTarget.name;
+
+  // Generate options: 1 correct + 3 random others
+  let others = animals.filter(a => a.emoji !== currentTarget.emoji);
+  let options = shuffle(others).slice(0, 3);
+  options.push(currentTarget);
+  options = shuffle(options);
+
+  const container = document.getElementById('matchOptions');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt.emoji;
+    btn.title = opt.name;
+    btn.onclick = () => checkMatch(opt.emoji, btn);
+    container.appendChild(btn);
+  });
+}
+
+function checkMatch(emoji, btn) {
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+  if (emoji === currentTarget.emoji) {
+    btn.classList.add('correct');
+    document.getElementById('matchFeedback').textContent = '✅ 答對了！好棒！⭐';
+    document.getElementById('matchFeedback').style.color = '#4caf50';
+    matchScore++;
+    document.getElementById('matchScore').textContent = matchScore;
+    setTimeout(() => { matchRound++; nextMatchRound(); }, 800);
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('matchFeedback').textContent = '❌ 不對喔，再試試看～';
+    document.getElementById('matchFeedback').style.color = '#f44336';
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btn.style.pointerEvents = 'auto';
+      allBtns.forEach(b => b.style.pointerEvents = 'auto');
+    }, 500);
+  }
+}
+
+// === Maze ===
+const MAZE = {
+  rows: 5, cols: 5,
+  grid: [
+    [1,1,1,1,1],
+    [1,0,0,0,1],
+    [1,1,1,0,1],
+    [1,0,0,0,1],
+    [1,0,1,1,1]
+  ],
+  start: { r: 1, c: 1 },
+  goal: { r: 3, c: 3 }
+};
+
+let playerPos = { r: 1, c: 1 };
+let mazeDone = false;
+
+function initMaze() {
+  playerPos = { ...MAZE.start };
+  mazeDone = false;
+  document.getElementById('mazeMsg').textContent = '';
+  document.querySelectorAll('.maze-btn').forEach(b => b.disabled = false);
+  renderMaze();
+}
+
+function renderMaze() {
+  const container = document.getElementById('mazeGrid');
+  container.style.gridTemplateColumns = `repeat(${MAZE.cols}, auto)`;
+  container.innerHTML = '';
+
+  for (let r = 0; r < MAZE.rows; r++) {
+    for (let c = 0; c < MAZE.cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'maze-cell';
+      if (MAZE.grid[r][c] === 1) {
+        cell.classList.add('wall');
+      } else {
+        cell.classList.add('path');
+        if (r === MAZE.start.r && c === MAZE.start.c) cell.classList.add('start');
+        if (r === MAZE.goal.r && c === MAZE.goal.c) cell.classList.add('goal');
+        if (r === playerPos.r && c === playerPos.c) {
+          cell.classList.add('player');
+          cell.textContent = '🐱';
+        }
+        if (r === MAZE.goal.r && c === MAZE.goal.c && !(playerPos.r === MAZE.goal.r && playerPos.c === MAZE.goal.c)) {
+          cell.textContent = '🐟';
+        }
+      }
+      container.appendChild(cell);
+    }
+  }
+}
+
+function moveMaze(dir) {
+  if (mazeDone) return;
+  const { r, c } = playerPos;
+  let nr = r, nc = c;
+  if (dir === 'up') nr--;
+  else if (dir === 'down') nr++;
+  else if (dir === 'left') nc--;
+  else if (dir === 'right') nc++;
+
+  if (nr < 0 || nr >= MAZE.rows || nc < 0 || nc >= MAZE.cols) return;
+  if (MAZE.grid[nr][nc] === 1) return;
+
+  playerPos = { r: nr, c: nc };
+  renderMaze();
+
+  if (nr === MAZE.goal.r && nc === MAZE.goal.c) {
+    mazeDone = true;
+    document.getElementById('mazeMsg').textContent = '🎉 小貓咪吃到魚了！好棒！';
+    document.querySelectorAll('.maze-btn').forEach(b => b.disabled = true);
+    setTimeout(() => showCelebration('🐱 迷宮過關！', '你成功幫小貓咪找到魚了！好厲害！'), 400);
+  }
+}
+
+// === Tabs ===
+function showTab(name) {
+  document.querySelectorAll('.game-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector(`.tab-btn[onclick*="${name}"]`).classList.add('active');
+  if (name === 'maze') initMaze();
+}
+
+// === Celebration ===
+function showCelebration(title, text) {
+  document.getElementById('celebTitle').textContent = title;
+  document.getElementById('celebText').textContent = text;
+  document.getElementById('celebration').classList.add('show');
+}
+function closeCeleb() {
+  document.getElementById('celebration').classList.remove('show');
+}
+
+// Init
+initMatching();
+initMaze();
+</script>
+</body>
+</html>

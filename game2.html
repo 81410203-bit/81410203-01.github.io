@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>形狀賽車 - 3~4歲</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #e8f5e9 0%, #e3f2fd 100%);
+  min-height: 100vh; padding: 20px;
+}
+.container { max-width: 800px; margin: 0 auto; }
+.header-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(135deg, #66bb6a, #43a047);
+  color: #fff; padding: 14px 20px; border-radius: 16px; margin-bottom: 20px;
+  flex-wrap: wrap; gap: 10px;
+}
+.header-bar .back-btn {
+  background: rgba(255,255,255,0.25); color: #fff; text-decoration: none;
+  padding: 8px 18px; border-radius: 10px; font-weight: bold; font-size: 1em;
+  transition: background 0.2s;
+}
+.header-bar .back-btn:hover { background: rgba(255,255,255,0.4); }
+.header-bar .title { font-size: 1.2em; font-weight: bold; }
+.header-bar .dev { font-size: 0.85em; opacity: 0.9; }
+.instructions {
+  background: #fff; border-radius: 16px; padding: 16px 20px;
+  margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.instructions h3 { color: #43a047; margin-bottom: 8px; font-size: 1em; }
+.instructions p { color: #666; font-size: 0.9em; line-height: 1.6; }
+.tab-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+.tab-btn {
+  flex: 1; padding: 12px; text-align: center; border: none; border-radius: 12px;
+  font-size: 1.1em; font-weight: bold; cursor: pointer;
+  background: #e0e0e0; color: #888; transition: all 0.2s;
+}
+.tab-btn.active { background: #66bb6a; color: #fff; box-shadow: 0 4px 12px rgba(102,187,106,0.3); }
+.tab-btn:hover:not(.active) { background: #ccc; }
+.game-area {
+  background: #fff; border-radius: 20px; padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08); min-height: 420px;
+}
+.game-content { display: none; }
+.game-content.active { display: block; }
+
+/* Shape matching */
+.shape-area { text-align: center; }
+.target-shape {
+  font-size: 5em; margin: 10px 0 20px; display: flex;
+  align-items: center; justify-content: center; gap: 12px;
+}
+.target-shape .label { font-size: 0.25em; color: #888; }
+.options-grid {
+  display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+}
+.option-btn {
+  width: 100px; height: 100px; font-size: 3em; border: 4px solid #e0e0e0;
+  border-radius: 20px; cursor: pointer; background: #fafafa;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.option-btn:hover { transform: scale(1.1); border-color: #66bb6a; }
+.option-btn:active { transform: scale(0.95); }
+.option-btn.correct { border-color: #4caf50; background: #e8f5e9; transform: scale(1.1); }
+.option-btn.wrong { border-color: #f44336; background: #ffebee; animation: shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+.score { font-size: 1.2em; color: #333; margin-bottom: 14px; }
+.score span { color: #66bb6a; font-weight: bold; }
+
+/* Maze */
+.maze-area { text-align: center; }
+.maze-grid {
+  display: inline-grid; gap: 2px; margin: 12px auto;
+  background: #bdbdbd; padding: 2px; border-radius: 8px;
+}
+.maze-cell {
+  width: 52px; height: 52px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5em; transition: background 0.2s;
+}
+.maze-cell.wall { background: #37474f; }
+.maze-cell.path { background: #e8f5e9; }
+.maze-cell.player { background: #c8e6c9; }
+.maze-controls {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px;
+}
+.maze-controls .row { display: flex; gap: 6px; }
+.maze-btn {
+  width: 60px; height: 60px; font-size: 1.6em; border: none; border-radius: 14px;
+  background: #66bb6a; color: #fff; cursor: pointer;
+  transition: all 0.12s; box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+.maze-btn:hover { transform: scale(1.08); }
+.maze-btn:active { transform: scale(0.92); }
+.maze-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+.maze-msg { margin-top: 10px; font-size: 1.2em; font-weight: bold; color: #4caf50; min-height: 30px; }
+.reset-btn {
+  margin-top: 8px; padding: 10px 28px; border: none; border-radius: 14px;
+  background: #66bb6a; color: #fff; font-size: 1em; font-weight: bold; cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { transform: scale(1.05); }
+
+/* Celebration */
+.celebration {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5); display: none;
+  align-items: center; justify-content: center; z-index: 100;
+}
+.celebration.show { display: flex; }
+.celebration-box {
+  background: #fff; border-radius: 24px; padding: 40px; text-align: center;
+  max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: popIn 0.4s ease;
+}
+@keyframes popIn { 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+.celebration-box .big { font-size: 4em; margin-bottom: 10px; }
+.celebration-box h2 { color: #66bb6a; margin-bottom: 8px; }
+.celebration-box p { color: #666; margin-bottom: 20px; }
+.celebration-box .btn {
+  display: inline-block; padding: 12px 32px; border: none; border-radius: 14px;
+  background: #66bb6a; color: #fff; font-size: 1em; font-weight: bold; cursor: pointer;
+  text-decoration: none; margin: 4px;
+}
+@media (max-width: 500px) {
+  .maze-cell { width: 40px; height: 40px; font-size: 1.2em; }
+  .option-btn { width: 80px; height: 80px; font-size: 2.4em; }
+  .target-shape { font-size: 3.5em; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header-bar">
+    <a href="index.html" class="back-btn">← 返回</a>
+    <span class="title">🚗 形狀賽車 · 3~4 歲</span>
+    <span class="dev">81410203 葉淑華</span>
+  </div>
+
+  <div class="instructions">
+    <h3>📖 遊戲說明</h3>
+    <p>【形狀配對】看看中間的圖案是什麼形狀？從下面選出一模一樣的形狀！認識各種形狀和顏色！<br>
+    【汽車迷宮】用方向按鈕幫賽車 🚗 開到終點旗 🏁 的位置！衝啊！</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('shape')">🔵 形狀配對</button>
+    <button class="tab-btn" onclick="showTab('maze')">🏎️ 汽車迷宮</button>
+  </div>
+
+  <div class="game-area">
+    <!-- Shape Matching -->
+    <div id="tab-shape" class="game-content active">
+      <div class="shape-area">
+        <div class="score">⭐ 得分：<span id="shapeScore">0</span> / 10</div>
+        <div id="shapeTarget" class="target-shape"></div>
+        <div id="shapeOptions" class="options-grid"></div>
+        <p id="shapeFeedback" style="margin-top:12px;font-weight:bold;min-height:24px;color:#888;"></p>
+      </div>
+    </div>
+
+    <!-- Maze -->
+    <div id="tab-maze" class="game-content">
+      <div class="maze-area">
+        <p style="color:#888;margin-bottom:6px;">🚗 → 🏁 開車到終點！</p>
+        <div id="mazeGrid" class="maze-grid"></div>
+        <div class="maze-controls">
+          <div class="row"><button class="maze-btn" id="btnUp" onclick="moveMaze('up')">⬆</button></div>
+          <div class="row"><button class="maze-btn" id="btnLeft" onclick="moveMaze('left')">⬅</button><button class="maze-btn" id="btnDown" onclick="moveMaze('down')">⬇</button><button class="maze-btn" id="btnRight" onclick="moveMaze('right')">➡</button></div>
+        </div>
+        <div id="mazeMsg" class="maze-msg"></div>
+        <button class="reset-btn" onclick="initMaze()">🔄 重新開始</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration -->
+<div id="celebration" class="celebration">
+  <div class="celebration-box">
+    <div class="big">🎉</div>
+    <h2 id="celebTitle">好棒！</h2>
+    <p id="celebText">你完成了遊戲！</p>
+    <div>
+      <button class="btn" onclick="closeCeleb()">繼續玩</button>
+      <a href="index.html" class="btn" style="background:#78909c;">回首頁</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// === Shape Matching ===
+const shapes = [
+  { emoji: '🔴', name: '紅色圓形', color: 'red' },
+  { emoji: '🟠', name: '橘色圓形', color: 'orange' },
+  { emoji: '🟡', name: '黃色圓形', color: 'gold' },
+  { emoji: '🟢', name: '綠色圓形', color: 'green' },
+  { emoji: '🔵', name: '藍色圓形', color: 'blue' },
+  { emoji: '🟣', name: '紫色圓形', color: 'purple' },
+  { emoji: '⬛', name: '黑色正方形', color: '#333' },
+  { emoji: '⬜', name: '白色正方形', color: '#ccc' },
+  { emoji: '🔺', name: '紅色三角形', color: 'red' },
+  { emoji: '🔻', name: '紅色倒三角形', color: 'red' },
+  { emoji: '🔶', name: '橘色菱形', color: 'orange' },
+  { emoji: '🔷', name: '藍色菱形', color: 'blue' },
+  { emoji: '⭐', name: '金色星星', color: 'gold' },
+  { emoji: '💜', name: '紫色愛心', color: 'purple' },
+  { emoji: '💛', name: '黃色愛心', color: 'gold' }
+];
+
+let shapeRound = 0;
+let shapeScore = 0;
+const SHAPE_MAX = 10;
+let usedShapes = [];
+let currentShapeTarget = null;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function initShapeMatching() {
+  shapeRound = 0; shapeScore = 0; usedShapes = [];
+  document.getElementById('shapeScore').textContent = '0';
+  nextShapeRound();
+}
+
+function nextShapeRound() {
+  if (shapeRound >= SHAPE_MAX) {
+    showCelebration('🎉 形狀達人！', `你全部 ${SHAPE_MAX} 題都答對了！認識好多形狀耶！`);
+    return;
+  }
+  document.getElementById('shapeFeedback').textContent = '';
+  document.getElementById('shapeFeedback').style.color = '#888';
+
+  let available = shapes.filter(s => !usedShapes.includes(s.emoji));
+  if (available.length < 4) { usedShapes = []; available = [...shapes]; }
+  currentShapeTarget = shuffle(available)[0];
+  usedShapes.push(currentShapeTarget.emoji);
+
+  document.getElementById('shapeTarget').innerHTML = `${currentShapeTarget.emoji} <span class="label">${currentShapeTarget.name}</span>`;
+
+  let others = shapes.filter(s => s.emoji !== currentShapeTarget.emoji);
+  let options = shuffle(others).slice(0, 3);
+  options.push(currentShapeTarget);
+  options = shuffle(options);
+
+  const container = document.getElementById('shapeOptions');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt.emoji;
+    btn.title = opt.name;
+    btn.onclick = () => checkShape(opt.emoji, btn);
+    container.appendChild(btn);
+  });
+}
+
+function checkShape(emoji, btn) {
+  const allBtns = document.querySelectorAll('#shapeOptions .option-btn');
+  allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+  if (emoji === currentShapeTarget.emoji) {
+    btn.classList.add('correct');
+    document.getElementById('shapeFeedback').textContent = '✅ 答對了！好厲害！⭐';
+    document.getElementById('shapeFeedback').style.color = '#4caf50';
+    shapeScore++;
+    document.getElementById('shapeScore').textContent = shapeScore;
+    setTimeout(() => { shapeRound++; nextShapeRound(); }, 800);
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('shapeFeedback').textContent = '❌ 不對喔，仔細看看形狀！';
+    document.getElementById('shapeFeedback').style.color = '#f44336';
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btn.style.pointerEvents = 'auto';
+      allBtns.forEach(b => b.style.pointerEvents = 'auto');
+    }, 500);
+  }
+}
+
+// === Maze ===
+const MAZE = {
+  rows: 7, cols: 7,
+  grid: [
+    [1,1,1,1,1,1,1],
+    [1,0,0,1,0,0,1],
+    [1,0,0,1,0,0,1],
+    [1,0,1,1,1,0,1],
+    [1,0,0,0,1,0,1],
+    [1,1,1,0,0,0,1],
+    [1,1,1,1,1,1,1]
+  ],
+  start: { r: 1, c: 1 },
+  goal: { r: 5, c: 5 }
+};
+
+let playerPos = { r: 1, c: 1 };
+let mazeDone = false;
+
+function initMaze() {
+  playerPos = { ...MAZE.start };
+  mazeDone = false;
+  document.getElementById('mazeMsg').textContent = '';
+  document.querySelectorAll('.maze-btn').forEach(b => b.disabled = false);
+  renderMaze();
+}
+
+function renderMaze() {
+  const container = document.getElementById('mazeGrid');
+  container.style.gridTemplateColumns = `repeat(${MAZE.cols}, auto)`;
+  container.innerHTML = '';
+  for (let r = 0; r < MAZE.rows; r++) {
+    for (let c = 0; c < MAZE.cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'maze-cell';
+      if (MAZE.grid[r][c] === 1) {
+        cell.classList.add('wall');
+      } else {
+        cell.classList.add('path');
+        if (r === playerPos.r && c === playerPos.c) {
+          cell.classList.add('player');
+          cell.textContent = '🚗';
+        } else if (r === MAZE.goal.r && c === MAZE.goal.c) {
+          cell.textContent = '🏁';
+        }
+      }
+      container.appendChild(cell);
+    }
+  }
+}
+
+function moveMaze(dir) {
+  if (mazeDone) return;
+  const { r, c } = playerPos;
+  let nr = r, nc = c;
+  if (dir === 'up') nr--;
+  else if (dir === 'down') nr++;
+  else if (dir === 'left') nc--;
+  else if (dir === 'right') nc++;
+  if (nr < 0 || nr >= MAZE.rows || nc < 0 || nc >= MAZE.cols) return;
+  if (MAZE.grid[nr][nc] === 1) return;
+  playerPos = { r: nr, c: nc };
+  renderMaze();
+  if (nr === MAZE.goal.r && nc === MAZE.goal.c) {
+    mazeDone = true;
+    document.getElementById('mazeMsg').textContent = '🏎️ 賽車抵達終點！好棒！';
+    document.querySelectorAll('.maze-btn').forEach(b => b.disabled = true);
+    setTimeout(() => showCelebration('🚗 迷宮過關！', '你成功開車到終點了！好厲害！'), 400);
+  }
+}
+
+// === Tabs ===
+function showTab(name) {
+  document.querySelectorAll('.game-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector(`.tab-btn[onclick*="${name}"]`).classList.add('active');
+  if (name === 'maze') initMaze();
+}
+
+// === Celebration ===
+function showCelebration(title, text) {
+  document.getElementById('celebTitle').textContent = title;
+  document.getElementById('celebText').textContent = text;
+  document.getElementById('celebration').classList.add('show');
+}
+function closeCeleb() {
+  document.getElementById('celebration').classList.remove('show');
+}
+
+initShapeMatching();
+initMaze();
+</script>
+</body>
+</html>
